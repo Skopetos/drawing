@@ -62,7 +62,51 @@ impl Line {
             p2: Point::random(width, height),
         }
     }
+    fn draw_with_color(&self, image: &mut Image, color:Color) {
+        //line starting point (changes with every pixel)
+        let mut x0 = self.p1.x;
+        let mut y0 = self.p1.y;
+
+        //line ending point 
+        let x1 =self.p2.x;
+        let y1=self.p2.y;
+
+        //absolute horizontal distance between starting and end point
+        let dx=(x1-x0).abs();
+        //negative vertical distane between starting and end point
+        let dy= -(y1-y0).abs();
+
+        //horizontal step direction
+        let sx = if x0 <x1 {1} else {-1};
+        //vertical setp direction
+        let sy=if y0 <y1 {1} else {-1};
+
+        //difference between pixel line and mathematical line
+        let mut err = dx+dy;
+
+        loop{
+            image.display(x0,y0,color.clone());
+
+            if x0 == x1 && y0 == y1{
+                break;
+            }
+
+            let e2 = 2*err;
+
+            if e2>=dy{
+                err+=dy;
+                x0+=sx;
+            }
+
+            if e2<=dx{
+                err+=dx;
+                y0+=sy;
+            }
+        }
+    }
+
 }
+
 
 impl Rectangle {
     pub fn new(p1: &Point, p2: &Point) -> Self {
@@ -125,46 +169,7 @@ impl Drawable for Point {
 
 impl Drawable for Line {
     fn draw(&self, image: &mut Image) {
-        //line starting point (changes with every pixel)
-        let mut x0 = self.p1.x;
-        let mut y0 = self.p2.y;
-
-        //line ending point 
-        let x1 =self.p2.x;
-        let y1=self.p2.y;
-
-        //absolute horizontal distance between starting and end point
-        let dx=(x1-x0).abs();
-        //negative vertical distane between starting and end point
-        let dy= -(y1-y0).abs();
-
-        //horizontal step direction
-        let sx = if x0 <x1 {1} else {-1};
-        //vertical setp direction
-        let sy=if y0 <y1 {1} else {-1};
-
-        //difference between pixel line and mathematical line
-        let mut err = dx+dy;
-
-        loop{
-            image.display(x0,y0,self.color());
-
-            if x0 == x1 && y0 == y1{
-                break;
-            }
-
-            let e2 = 2*err;
-
-            if e2>=dy{
-                err+=dy;
-                x0+=sx;
-            }
-
-            if e2<=dx{
-                err+=dx;
-                y0+=sy;
-            }
-        }
+        self.draw_with_color(image, self.color());
     }
 
     fn color(&self) -> Color {
@@ -195,9 +200,11 @@ impl Drawable for Rectangle {
 
 impl Drawable for Triangle {
     fn draw(&self, image: &mut Image) {
-        image.display(self.p1.x, self.p1.y, self.color());
-        image.display(self.p2.x, self.p2.y, self.color());
-        image.display(self.p3.x, self.p3.y, self.color());
+      
+
+        Line:: new (&self.p1, &self.p2).draw_with_color(image,self.color());
+        Line:: new (&self.p2, &self.p3).draw_with_color(image,self.color());
+        Line:: new(&self.p3, &self.p1).draw_with_color(image,self.color());
     }
 
     fn color(&self) -> Color {
