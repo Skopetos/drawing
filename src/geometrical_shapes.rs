@@ -13,11 +13,15 @@ pub trait Displayable {
 pub struct Point {
     pub x: i32,
     pub y: i32,
+    color: Color,
 }
 
 impl Point {
     pub fn new(x: i32, y: i32) -> Self {
-        Self { x, y }
+        Self { 
+            x: x, 
+            y: y,
+            color:random_color() }
     }
 
     pub fn random(width: i32, height: i32) -> Self {
@@ -26,6 +30,7 @@ impl Point {
         Self {
             x: rng.gen_range(0..width),
             y: rng.gen_range(0..height),
+            color: random_color(),
         }
     }
 }
@@ -33,20 +38,24 @@ impl Point {
 pub struct Line {
     p1: Point,
     p2: Point,
+    color: Color,
 }
 pub struct Rectangle {
     p1: Point,
     p2: Point,
+    color: Color,
 }
 pub struct Triangle{
     p1: Point,
     p2: Point,
     p3: Point,
+    color: Color,
 }
 
 pub struct Circle{
     center: Point,
     radius: i32,
+    color: Color,
 }
 
 impl Line {
@@ -54,12 +63,14 @@ impl Line {
         Self {
             p1: Point::new(p1.x, p1.y),
             p2: Point::new(p2.x, p2.y),
+            color: random_color(),
         }
     }
     pub fn random(width: i32, height: i32) -> Self {
         Self {
             p1: Point::random(width, height),
             p2: Point::random(width, height),
+            color: random_color(),
         }
     }
     fn draw_with_color(&self, image: &mut Image, color:Color) {
@@ -118,6 +129,7 @@ impl Rectangle {
         Self {
             p1: Point::new(x_min, y_min),
             p2: Point::new(x_max, y_max),
+            color: random_color(),
         }
     }
 }
@@ -127,7 +139,8 @@ impl Triangle {
         Self{
             p1: Point::new(p1.x, p1.y),
             p2: Point::new(p2.x, p2.y),
-            p3: Point::new(p3.x, p3.y)
+            p3: Point::new(p3.x, p3.y),
+            color: random_color(),
         }
     }
 }
@@ -153,6 +166,7 @@ impl Circle {
         Self{
             center: Point::new(cx, cy),
             radius: rng.gen_range(r_min..=r_max),
+            color: random_color(),
         }
     }
 }
@@ -163,7 +177,7 @@ impl Drawable for Point {
     }
 
     fn color(&self) -> Color {
-        Color::rgb(255, 0, 0)
+        self.color.clone()
     }
 }
 
@@ -173,7 +187,7 @@ impl Drawable for Line {
     }
 
     fn color(&self) -> Color {
-        Color::rgb(0, 255, 0)
+        self.color.clone()
     }
 }
 
@@ -194,7 +208,7 @@ impl Drawable for Rectangle {
     }
 
     fn color(&self) -> Color {
-        Color::rgb(0, 0, 255)
+        self.color.clone()
     }
 }
 
@@ -208,7 +222,7 @@ impl Drawable for Triangle {
     }
 
     fn color(&self) -> Color {
-        Color::rgb(255, 255, 0)
+        self.color.clone()
     }
 }
 
@@ -218,6 +232,16 @@ impl Drawable for Circle {
     }
 
     fn color(&self) -> Color {
-        Color::rgb(255, 0, 255)
+        self.color.clone()
     }
+}
+
+fn random_color()->Color{
+    let mut rng=rand::thread_rng();
+
+    Color:: rgb(
+        rng.gen_range(0..=255),
+        rng.gen_range(0..=255),
+        rng.gen_range(0..=255),
+    )
 }
