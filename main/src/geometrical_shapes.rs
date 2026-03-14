@@ -1,17 +1,27 @@
 use rand::Rng;
 use raster::{Color, Image};
 
-// Traits
+// Traits for drawable shapes and displayable canvases.
 pub trait Drawable {
     fn draw(&self, image: &mut Image);
     fn color(&self) -> Color;
 }
 
+// A trait for things that can display pixels at specific coordinates.
 pub trait Displayable {
     fn display(&mut self, x: i32, y: i32, color: Color);
 }
 
 // Shared drawing helpers
+
+fn random_color() -> Color {
+    let mut rng = rand::thread_rng();
+    Color::rgb(
+        rng.gen_range(30..=255),
+        rng.gen_range(30..=255),
+        rng.gen_range(30..=255),
+    )
+}
 
 // Draw a line one pixel at a time between two endpoints.
 fn draw_line_segment<T: Displayable>(canvas: &mut T, start: &Point, end: &Point, color: &Color) {
@@ -19,7 +29,7 @@ fn draw_line_segment<T: Displayable>(canvas: &mut T, start: &Point, end: &Point,
     let mut y0: i32 = start.y;
     let x1: i32 = end.x;
     let y1: i32 = end.y;
-    
+
     let dx: i32 = (x1 - x0).abs();
     let sx: i32 = if x0 < x1 { 1 } else { -1 };
     let dy: i32 = -(y1 - y0).abs();
@@ -47,24 +57,6 @@ fn draw_line_segment<T: Displayable>(canvas: &mut T, start: &Point, end: &Point,
     }
 }
 
-// Plot the eight symmetric points generated at each circle step.
-fn draw_circle_points<T: Displayable>(
-    canvas: &mut T,
-    center: &Point,
-    x: i32,
-    y: i32,
-    color: &Color,
-) {
-    canvas.display(center.x + x, center.y + y, color.clone());
-    canvas.display(center.x - x, center.y + y, color.clone());
-    canvas.display(center.x + x, center.y - y, color.clone());
-    canvas.display(center.x - x, center.y - y, color.clone());
-    canvas.display(center.x + y, center.y + x, color.clone());
-    canvas.display(center.x - y, center.y + x, color.clone());
-    canvas.display(center.x + y, center.y - x, color.clone());
-    canvas.display(center.x - y, center.y - x, color.clone());
-}
-
 // Point
 
 #[derive(Clone, Debug)]
@@ -72,12 +64,17 @@ pub struct Point {
     // A point is stored directly as Cartesian image coordinates.
     pub x: i32,
     pub y: i32,
+    shape_color: Color,
 }
 
 impl Point {
     // initialize a point with specific coordinates.
     pub fn new(x: i32, y: i32) -> Self {
-        Self { x, y }
+        Self {
+            x,
+            y,
+            shape_color: random_color(),
+        }
     }
 
     pub fn random(width: i32, height: i32) -> Self {
@@ -100,7 +97,7 @@ impl Drawable for Point {
     }
 
     fn color(&self) -> Color {
-        Color::red()
+        self.shape_color.clone()
     }
 }
 
@@ -111,6 +108,7 @@ pub struct Line {
     // A line is represented by its two endpoints.
     pub start: Point,
     pub end: Point,
+    shape_color: Color,
 }
 
 impl Line {
@@ -118,6 +116,7 @@ impl Line {
         Self {
             start: start.clone(),
             end: end.clone(),
+            shape_color: random_color(),
         }
     }
 
@@ -133,7 +132,7 @@ impl Drawable for Line {
     }
 
     fn color(&self) -> Color {
-        Color::blue()
+        self.shape_color.clone()
     }
 }
 
@@ -145,6 +144,7 @@ pub struct Triangle {
     pub a: Point,
     pub b: Point,
     pub c: Point,
+    shape_color: Color,
 }
 
 impl Triangle {
@@ -153,6 +153,7 @@ impl Triangle {
             a: a.clone(),
             b: b.clone(),
             c: c.clone(),
+            shape_color: random_color(),
         }
     }
 }
@@ -166,17 +167,19 @@ impl Drawable for Triangle {
     }
 
     fn color(&self) -> Color {
-        Color::green()
+        self.shape_color.clone()
     }
 }
 
 // Rectangle
 
 #[derive(Clone, Debug)]
+// for rectangles, we store the two opposite corners. The other two corners can be derived from these.
 pub struct Rectangle {
     // A rectangle is represented by two opposite corners.
     pub first: Point,
     pub second: Point,
+    shape_color: Color,
 }
 
 impl Rectangle {
@@ -189,6 +192,7 @@ impl Rectangle {
         Self {
             first: Point::new(left, top),
             second: Point::new(right, bottom),
+            shape_color: random_color(),
         }
     }
 }
@@ -208,70 +212,7 @@ impl Drawable for Rectangle {
     }
 
     fn color(&self) -> Color {
-        Color::rgb(185, 125, 14)
-    }
-}
-
-// Circle
-
-#[derive(Clone, Debug)]
-pub struct Circle {
-    // A circle is represented by its center point and radius.
-    pub center: Point,
-    pub radius: i32,
-}
-
-impl Circle {
-    pub fn new(center: &Point, radius: i32) -> Self {
-        Self {
-            center: center.clone(),
-            radius,
-        }
-    }
-
-    pub fn random(width: i32, height: i32) -> Self {
-        if width <= 0 || height <= 0 {
-            return Self::new(&Point::new(0, 0), 0);
-        }
-
-        let center: Point = Point::random(width, height);
-        let max_radius: i32 = center
-            .x
-            .min(center.y)
-            .min(width - 1 - center.x)
-            .min(height - 1 - center.y)
-            .max(0);
-
-        let mut rng: rand::prelude::ThreadRng = rand::thread_rng();
-        let radius: i32 = rng.gen_range(0..=max_radius);
-
-        Self::new(&center, radius)
-    }
-}
-
-impl Drawable for Circle {
-    fn draw(&self, image: &mut Image) {
-        let color: Color = self.color();
-        let mut x: i32 = self.radius.max(0);
-        let mut y: i32 = 0;
-        // Midpoint circle algorithm state.
-        let mut error: i32 = 1 - x;
-
-        while x >= y {
-            draw_circle_points(image, &self.center, x, y, &color);
-            y += 1;
-
-            if error < 0 {
-                error += 2 * y + 1;
-            } else {
-                x -= 1;
-                error += 2 * (y - x) + 1;
-            }
-        }
-    }
-
-    fn color(&self) -> Color {
-        Color::rgb(255, 0, 255)
+        self.shape_color.clone()
     }
 }
 
@@ -304,23 +245,6 @@ mod tests {
             assert!(line.start.y >= 0 && line.start.y < height);
             assert!(line.end.x >= 0 && line.end.x < width);
             assert!(line.end.y >= 0 && line.end.y < height);
-        }
-    }
-
-    #[test]
-    fn circle_random_stays_within_bounds() {
-        let width = 150;
-        let height = 110;
-
-        for _ in 0..1_000 {
-            let circle = Circle::random(width, height);
-            assert!(circle.center.x >= 0 && circle.center.x < width);
-            assert!(circle.center.y >= 0 && circle.center.y < height);
-            assert!(circle.radius >= 0);
-            assert!(circle.center.x - circle.radius >= 0);
-            assert!(circle.center.y - circle.radius >= 0);
-            assert!(circle.center.x + circle.radius < width);
-            assert!(circle.center.y + circle.radius < height);
         }
     }
 

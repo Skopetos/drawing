@@ -5,16 +5,12 @@ use gs::{Displayable, Drawable};
 use raster::{Color, Image};
 
 fn main() {
-    let mut image: Image = Image::blank(1000, 1000);
+    let mut image = Image::blank(1000, 1000);
 
-    // Draw the shapes that support random placement inside the image bounds.
-    let point = gs::Point::random(image.width, image.height);
-    point.draw(&mut image);
+    gs::Line::random(image.width, image.height).draw(&mut image);
 
-    let line = gs::Line::random(image.width, image.height);
-    line.draw(&mut image);
+    gs::Point::random(image.width, image.height).draw(&mut image);
 
-    // Draw the fixed shapes from the assignment example.
     let rectangle = gs::Rectangle::new(&gs::Point::new(150, 300), &gs::Point::new(50, 60));
     rectangle.draw(&mut image);
 
@@ -25,10 +21,12 @@ fn main() {
     );
     triangle.draw(&mut image);
 
-    let circle = gs::Circle::random(image.width, image.height);
-    circle.draw(&mut image);
+    // for _ in 1..50 {
+    //     gs::Circle::random(image.width, image.height).draw(&mut image);
+    // }
+    let rectangle = gs::Rectangle::new(&gs::Point::new(500, 600), &gs::Point::new(200, 400));
+    rectangle.draw(&mut image);
 
-    // Write the final canvas to disk.
     raster::save(&image, "image.png").unwrap();
 }
 
