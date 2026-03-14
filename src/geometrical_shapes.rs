@@ -27,11 +27,8 @@ impl Point {
     pub fn random(width: i32, height: i32) -> Self {
         let mut rng = rand::thread_rng();
 
-        Self {
-            x: rng.gen_range(0..width),
-            y: rng.gen_range(0..height),
-            color: random_color(),
-        }
+        Self::new(rng.gen_range(0..width),rng.gen_range(0..height))
+
     }
 }
 
@@ -67,11 +64,8 @@ impl Line {
         }
     }
     pub fn random(width: i32, height: i32) -> Self {
-        Self {
-            p1: Point::random(width, height),
-            p2: Point::random(width, height),
-            color: random_color(),
-        }
+        Self::new(&Point::random(width, height),&Point::random(width, height))
+
     }
     fn draw_with_color(&self, image: &mut Image, color:Color) {
         //line starting point (changes with every pixel)
@@ -146,6 +140,13 @@ impl Triangle {
 }
 
 impl Circle {
+    pub fn new(center: &Point, radius: i32) -> Self {
+        Self {
+            center: Point::new(center.x, center.y),
+            radius,
+            color: random_color(),
+        }
+    }
 
     pub fn random(width: i32, height: i32) -> Self {
         let mut rng = rand::thread_rng();
@@ -163,12 +164,9 @@ impl Circle {
         //ensure r_max is at least r_min
         let r_max=r_max.max(r_min);
 
+        let radius = rng.gen_range(r_min..=r_max);
 
-        Self{
-            center: Point::new(cx, cy),
-            radius: rng.gen_range(r_min..=r_max),
-            color: random_color(),
-        }
+       Self::new(&Point::new(cx, cy), radius)
     }
 }
 
