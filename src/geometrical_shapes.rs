@@ -146,6 +146,7 @@ impl Triangle {
 }
 
 impl Circle {
+
     pub fn random(width: i32, height: i32) -> Self {
         let mut rng = rand::thread_rng();
 
@@ -228,7 +229,26 @@ impl Drawable for Triangle {
 
 impl Drawable for Circle {
     fn draw(&self, image: &mut Image) {
-        image.display(self.center.x, self.center.y,self.color());
+        let cx = self.center.x;
+        let cy=self.center.y;
+        let r=self.radius;
+
+        let r2=r*r; //radius squared for distance comparison
+
+        //loop through a square region around the circle center
+        for x in (cx-r)..=(cx+r){
+            for y in (cy-r)..=(cy+r){
+                let dx=x-cx; // horizontal distance from center
+                let dy=y-cy; // vertical distance from center
+
+                let dist = dx * dx +dy * dy; //squared distance from center
+
+                //if squared distance is close enough to squared radius, draw the pixel
+                if (dist - r2).abs() <=r{
+                    image.display(x,y,self.color.clone());
+                }
+            }
+        }
     }
 
     fn color(&self) -> Color {
