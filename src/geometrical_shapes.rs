@@ -257,9 +257,83 @@ impl Drawable for Circle {
 fn random_color()->Color{
     let mut rng=rand::thread_rng();
 
-    Color:: rgb(
-        rng.gen_range(0..=255),
-        rng.gen_range(0..=255),
-        rng.gen_range(0..=255),
-    )
+    loop{
+        let r = rng.gen_range(0..=255);
+        let g =rng.gen_range(0..=255);
+        let b =rng.gen_range(0..=255);
+
+        if r!=0 ||g!=0||b!=0{ //do not allow black
+            return Color::rgb(r,g,b)
+        }
+    }
+
+}
+
+#[cfg(test)]
+mod tests{
+    use super::*;
+
+
+#[test]
+fn random_point_within_bounds(){
+    let width=100;
+    let height=80;
+
+    for _ in 0..100{
+        let p = Point::random(width, height);
+        assert!(p.x>=0 && p.x<width, "x out of bounds:{}",p.x);
+        assert!(p.y>=0 && p.y<height, "y out of bounds:{}",p.y);
+    }
+}
+
+#[test]
+fn rectangle_handles_reversed_points(){
+    let p1=Point::new(200,50);
+    let p2= Point::new(50,200);
+
+    let rect=Rectangle::new(&p1, &p2);
+
+    // The rectangle struct should normalize internally
+    assert_eq!(rect.p1.x, 50);
+    assert_eq!(rect.p1.y, 50);
+    assert_eq!(rect.p2.x, 200);
+    assert_eq!(rect.p2.y, 200);
+
+}
+
+#[test]
+fn line_same_start_end() {
+    let p = Point::new(30, 30);
+    let line = Line::new(&p, &p);
+
+    assert_eq!(line.p1.x, line.p2.x);
+    assert_eq!(line.p1.y, line.p2.y);
+
+     //  draw to make sure it doesn't panic
+    let mut image = raster::Image::blank(50, 50);
+    line.draw(&mut image);
+
+    //  ensure the pixel is inside bounds
+    assert!(30 >= 0 && 30 < image.width);
+    assert!(30 >= 0 && 30 < image.height);
+
+}
+
+#[test]
+fn circle_random_within_bounds() {
+    let width = 100;
+    let height = 100;
+
+    for _ in 0..50 {
+        let c = Circle::random(width, height);
+
+        assert!(c.center.x >= 0 && c.center.x < width);
+        assert!(c.center.y >= 0 && c.center.y < height);
+        assert!(c.radius >= 2);
+        assert!(c.center.x - c.radius >= 0);
+        assert!(c.center.y - c.radius >= 0);
+        assert!(c.center.x + c.radius < width);
+        assert!(c.center.y + c.radius < height);
+    }
+}
 }
