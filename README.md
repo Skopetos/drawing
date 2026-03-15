@@ -1,122 +1,197 @@
 # Drawing Shapes in Rust
 
+A small Rust project that generates a PNG image by drawing colorful geometric shapes on a `1000 × 1000` canvas.
+
 ## Overview
 
-This project generates an image containing several geometric shapes
-drawn with random colors. It demonstrates Rust concepts such as traits,
-modules, structs, random generation, and image manipulation.
+This project was built as part of the **drawing** exercise.  
+It focuses on implementing shapes and rendering them manually with Rust using traits, structs, modules, random generation, and basic raster graphics.
 
-The program creates a 1000x1000 image, draws several shapes onto it, and
-saves the result as **image.png**.
+The program:
 
-------------------------------------------------------------------------
+- creates a blank image,
+- draws several geometric shapes,
+- assigns a random non-black color to each shape,
+- saves the final result as `image.png`.
 
-# Features
+## Features
 
-The program supports drawing the following shapes:
+Implemented shapes:
 
--   Point
--   Line
--   Rectangle
--   Triangle
--   Circle
+- `Point`
+- `Line`
+- `Rectangle`
+- `Triangle`
+- `Circle`
 
-Each shape is drawn with a random color (except black).
+Implemented behavior:
 
-------------------------------------------------------------------------
+- random point generation
+- random line generation
+- random circle generation
+- drawing shapes through a shared trait
+- safe pixel rendering within image bounds
+- unit tests for core logic and edge cases
 
-# Project Structure
+## Project Structure
 
-drawing/ ├── src/ │ ├── main.rs │ └── geometrical_shapes.rs ├──
-Cargo.toml └── README.md
+```text
+drawing/
+├── Cargo.toml
+├── README.md
+└── src/
+    ├── main.rs
+    └── geometrical_shapes.rs
+```
 
-## main.rs
+### `src/main.rs`
 
-Creates the image and draws shapes onto it using the shapes defined in
-the `geometrical_shapes` module.
+This is the entry point of the program.
 
-Operations performed: - Draw a random line - Draw a random point - Draw
-a rectangle - Draw a triangle - Draw multiple random circles - Save the
-result as `image.png`
+It:
 
-## geometrical_shapes.rs
+1. creates a blank `1000 × 1000` image,
+2. draws a random line,
+3. draws a random point,
+4. draws a rectangle,
+5. draws a triangle,
+6. draws multiple random circles,
+7. saves the final image as `image.png`.
 
-Contains the implementation of: - Traits - Shape structures - Drawing
-algorithms - Random generation - Unit tests
+### `src/geometrical_shapes.rs`
 
-Shapes implemented: Point, Line, Rectangle, Triangle, Circle
+This file contains:
 
-Each shape implements the `Drawable` trait and knows how to draw itself
-on an image.
+- the `Drawable` trait,
+- the `Displayable` trait,
+- the shape definitions,
+- the drawing logic for each shape,
+- random generators for supported shapes,
+- unit tests.
 
-------------------------------------------------------------------------
+## Traits
 
-# Traits
+### `Drawable`
 
-## Drawable
+This trait is implemented by every shape that can draw itself onto an image.
 
-Represents objects that can be drawn.
-
-trait Drawable { fn draw(&self, image: &mut Image); fn color(&self) -\>
-Color; }
-
-## Displayable
-
-Represents objects that can display a pixel.
-
-trait Displayable { fn display(&mut self, x: i32, y: i32, color: Color);
+```rust
+pub trait Drawable {
+    fn draw(&self, image: &mut Image);
+    fn color(&self) -> Color;
 }
+```
 
-The `Image` type implements this trait so shapes can place pixels on it.
+### `Displayable`
 
-------------------------------------------------------------------------
+This trait represents anything that can place a pixel at a given position.
 
-# Random Generation
+```rust
+pub trait Displayable {
+    fn display(&mut self, x: i32, y: i32, color: Color);
+}
+```
 
-Random shapes can be created using:
+In this project, `raster::Image` implements `Displayable`, so shapes can render themselves by calling `display()`.
 
--   `Point::random(width, height)`
--   `Line::random(width, height)`
--   `Circle::random(width, height)`
+## Shapes
 
-These functions ensure shapes stay inside image bounds.
+### `Point`
 
-------------------------------------------------------------------------
+A single pixel with coordinates `(x, y)` and a color.
 
-# Unit Tests
+### `Line`
 
-Unit tests verify that:
+Defined by two points.  
+The line is drawn pixel by pixel between its endpoints.
 
--   Random points stay within bounds
--   Rectangles handle reversed points correctly
--   Lines with identical start and end points do not crash
--   Random circles remain inside image boundaries
+### `Rectangle`
 
-------------------------------------------------------------------------
+Defined by two corner points.  
+The constructor normalizes the coordinates so reversed points still create a valid rectangle.
 
-# Dependencies
+### `Triangle`
 
-Add the following to Cargo.toml:
+Defined by three points.  
+It is drawn by rendering three lines between the vertices.
 
-[dependencies](#dependencies) rand = "0.8" raster = "0.2"
+### `Circle`
 
-------------------------------------------------------------------------
+Defined by a center point and a radius.  
+The circle is drawn by checking which pixels lie close to the circle boundary.
 
-# Running the Program
+## Random Generation
 
+The following associated functions are implemented:
+
+```rust
+Point::random(width, height)
+Line::random(width, height)
+Circle::random(width, height)
+```
+
+These functions ensure generated shapes stay inside the image boundaries.
+
+## Unit Tests
+
+The project includes unit tests inside `geometrical_shapes.rs`.
+
+They verify that:
+
+- random points stay within bounds,
+- rectangles work even when points are given in reverse order,
+- a line with the same start and end point does not fail,
+- random circles always stay inside the image.
+
+Run the tests with:
+
+```bash
+cargo test
+```
+
+## Dependencies
+
+Add these dependencies to `Cargo.toml`:
+
+```toml
+[dependencies]
+rand = "0.8"
+raster = "0.2"
+```
+
+## Running the Project
+
+Build and run with:
+
+```bash
 cargo run
+```
 
-After running, the program will generate:
+After running, the program generates:
 
+```text
 image.png
+```
 
-------------------------------------------------------------------------
+## Learning Goals
 
-# Concepts Practiced
+This project practices:
 
--   Traits
--   Modules
--   Struct design
--   Random value generation
--   Basic raster graphics
--   Unit testing
+- Rust traits
+- modules
+- struct-based design
+- image drawing with pixels
+- random value generation
+- unit testing
+- boundary-safe rendering
+
+## Notes
+
+- Each shape is assigned a random color.
+- Black is excluded from random generation.
+- The image output is saved in PNG format.
+
+## References
+
+- [Rust Traits](https://doc.rust-lang.org/book/ch10-02-traits.html)
+- [Raster crate documentation](https://docs.rs/raster)
